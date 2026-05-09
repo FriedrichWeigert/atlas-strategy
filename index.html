@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlas Strategy Group</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #07070d;
+      --surface: #0d0d16;
+      --card:    #11111e;
+      --card2:   #161628;
+      --accent:  #2B6FEB;
+      --accent2: #4d8fff;
+      --border:  rgba(255,255,255,0.10);
+      --border2: rgba(255,255,255,0.16);
+      --text:    #ffffff;
+      --body:    #b8b8d0;
+      --muted:   #7878a0;
+      --dim:     #44445e;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection { background: rgba(43,111,235,0.4); color: #fff; }
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+    /* ── Grain ─────────────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: -200%;
+      width: 400%; height: 400%;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: 0.025; pointer-events: none; z-index: 9999;
+      animation: grain 8s steps(10) infinite;
+    }
+    @keyframes grain {
+      0%,100% { transform: translate(0,0); }   10% { transform: translate(-5%,-10%); }
+      20% { transform: translate(-15%,5%); }   30% { transform: translate(7%,-25%); }
+      40% { transform: translate(-5%,25%); }   50% { transform: translate(-15%,10%); }
+      60% { transform: translate(15%,0%); }    70% { transform: translate(0%,15%); }
+      80% { transform: translate(3%,35%); }    90% { transform: translate(-10%,10%); }
+    }
+
+    /* ── Shimmer ────────────────────────────────────────── */
+    .shimmer {
+      background: linear-gradient(90deg, #2B6FEB 0%, #82b4ff 40%, #2B6FEB 60%, #1a4db5 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 4s linear infinite;
+    }
+    @keyframes shimmer {
+      0%   { background-position: -200% center; }
+      100% { background-position:  200% center; }
+    }
+
+    /* ── Scroll progress ────────────────────────────────── */
+    #progress-bar {
+      position: fixed; top: 0; left: 0; height: 2px; width: 0%;
+      background: linear-gradient(to right, #1a4db5, #2B6FEB, #82b4ff);
+      z-index: 9999; box-shadow: 0 0 10px rgba(43,111,235,0.7);
+    }
+
+    /* ── Navbar ─────────────────────────────────────────── */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    }
+    .nav-inner {
+      max-width: 1152px; margin: 0 auto; padding: 0 28px;
+      height: 58px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-link {
+      font-size: 13px; color: var(--muted); text-decoration: none;
+      position: relative; transition: color 0.2s;
+    }
+    .nav-link::after {
+      content: ''; position: absolute; bottom: -3px; left: 0; right: 0;
+      height: 1px; background: var(--accent);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+    .nav-link:hover { color: #fff; }
+    .nav-link:hover::after { transform: scaleX(1); }
+
+    /* ── Buttons ─────────────────────────────────────────── */
+    .btn-p {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--accent); color: #fff;
+      padding: 10px 22px; border-radius: 8px;
+      font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; border: none;
+      transition: background 0.2s, transform 0.15s cubic-bezier(0.34,1.56,0.64,1);
+      box-shadow: 0 0 28px rgba(43,111,235,0.32), 0 2px 8px rgba(0,0,0,0.4);
+    }
+    .btn-p:hover { background: #3a7fff; }
+    .btn-p:active { transform: scale(0.97); }
+
+    .btn-g {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent; color: #fff;
+      padding: 10px 22px; border-radius: 8px;
+      font-size: 13px; font-weight: 500; text-decoration: none; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.24);
+      transition: border-color 0.2s, background 0.2s, transform 0.15s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .btn-g:hover { border-color: rgba(255,255,255,0.45); background: rgba(255,255,255,0.06); }
+    .btn-g:active { transform: scale(0.97); }
+
+    /* ── Cards ───────────────────────────────────────────── */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
+      box-shadow: 0 4px 32px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.04) inset;
+      transition: border-color 0.35s, box-shadow 0.35s;
+      position: relative;
+    }
+    .card:hover {
+      border-color: var(--border2);
+      box-shadow: 0 8px 48px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.07);
+    }
+    .card-glow {
+      position: absolute; inset: 0; opacity: 0; pointer-events: none;
+      background: radial-gradient(ellipse at 20% 20%, rgba(43,111,235,0.08) 0%, transparent 60%);
+      transition: opacity 0.5s;
+    }
+    .card:hover .card-glow { opacity: 1; }
+
+    /* ── Section label ───────────────────────────────────── */
+    .sec-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.22em;
+      color: var(--accent); text-transform: uppercase; margin-bottom: 20px;
+    }
+
+    /* ── Marquee ─────────────────────────────────────────── */
+    #marquee-track { display: flex; align-items: center; gap: 60px; white-space: nowrap; width: max-content; }
+
+    /* ── Image helpers ───────────────────────────────────── */
+    .img-cover {
+      width: 100%; height: 100%; object-fit: cover;
+      display: block;
+    }
+
+    /* ── GSAP initial state ──────────────────────────────── */
+    .g0 { opacity: 0; }
+
+    /* ── Schedule button special ─────────────────────────── */
+    .btn-schedule {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    /* Shimmer sweep on hover */
+    .btn-schedule::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -80%;
+      width: 55%; height: 100%;
+      background: linear-gradient(105deg, transparent 15%, rgba(255,255,255,0.25) 50%, transparent 85%);
+      transform: skewX(-20deg);
+      pointer-events: none;
+    }
+    .btn-schedule:hover::before {
+      animation: shimmer-sweep 0.7s ease-out forwards;
+    }
+    @keyframes shimmer-sweep {
+      from { left: -80%; }
+      to   { left: 190%; }
+    }
+
+    /* Outer pulse ring */
+    .btn-schedule::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(43,111,235,0.55);
+      opacity: 0;
+      transform: scale(0.94);
+      pointer-events: none;
+      animation: ring-idle 3s ease-in-out infinite;
+    }
+
+    @keyframes ring-idle {
+      0%, 100% { opacity: 0;    transform: scale(0.94); }
+      45%       { opacity: 0.7; transform: scale(1.06); }
+      55%       { opacity: 0.5; transform: scale(1.08); }
+    }
+
+    /* Ripple element injected by JS */
+    .btn-ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.28);
+      transform: scale(0);
+      pointer-events: none;
+    }
+
+    /* ── Dashboard dot ───────────────────────────────────── */
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    .blink { animation: blink 2s ease-in-out infinite; }
+  </style>
+</head>
+
+<body>
+
+<!-- Progress bar -->
+<div id="progress-bar"></div>
+
+<!-- Cursor glow -->
+<div id="cursor-glow" style="
+  position:fixed;top:0;left:0;width:700px;height:700px;
+  transform:translate(-50%,-50%);pointer-events:none;z-index:9998;
+  background:radial-gradient(circle, rgba(43,111,235,0.055) 0%, transparent 62%);
+"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     NAVBAR
+══════════════════════════════════════════════════════════ -->
+<nav id="navbar">
+  <div class="nav-inner">
+
+    <!-- Logo -->
+    <a href="/" id="nav-logo" class="g0" style="display:flex;align-items:center;gap:9px;text-decoration:none;">
+      <div style="
+        width:26px;height:26px;border-radius:50%;
+        border:1px solid rgba(43,111,235,0.55);
+        display:flex;align-items:center;justify-content:center;
+        transition:border-color 0.3s, box-shadow 0.3s;
+      " onmouseenter="this.style.boxShadow='0 0 14px rgba(43,111,235,0.5)';this.style.borderColor='rgba(43,111,235,0.9)'"
+         onmouseleave="this.style.boxShadow='none';this.style.borderColor='rgba(43,111,235,0.55)'">
+        <div style="width:11px;height:11px;border-radius:50%;background:#2B6FEB;"></div>
+      </div>
+      <span style="font-size:15px;font-weight:700;color:#fff;letter-spacing:0.03em;">Atlas</span>
+    </a>
+
+    <!-- Links -->
+    <div id="nav-links" class="g0" style="display:flex;align-items:center;gap:30px;">
+      <a href="#" class="nav-link">Home</a>
+      <a href="#" class="nav-link">Services</a>
+      <a href="#" class="nav-link">Case studies</a>
+      <a href="#" class="nav-link">About</a>
+      <a href="#" class="nav-link">Contact</a>
+    </div>
+
+    <!-- Actions -->
+    <div id="nav-cta" class="g0" style="display:flex;align-items:center;gap:16px;">
+      <a href="#" style="font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s;"
+         onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='var(--muted)'">Sign in</a>
+      <a href="#" class="btn-p" style="font-size:12px;padding:9px 18px;">Schedule a call</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════════════════ -->
+<section id="hero" style="
+  position:relative;min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:130px 28px 80px;overflow:hidden;
+">
+  <!-- BG gradient orbs -->
+  <div id="hero-orb" style="
+    position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:1000px;height:750px;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 28%, rgba(43,111,235,0.11) 0%, transparent 62%);
+  "></div>
+  <div style="
+    position:absolute;bottom:-100px;right:10%;pointer-events:none;
+    width:500px;height:500px;
+    background:radial-gradient(ellipse, rgba(43,111,235,0.05) 0%, transparent 60%);
+  "></div>
+
+  <!-- Text block -->
+  <div id="hero-text" style="position:relative;z-index:10;max-width:920px;width:100%;text-align:center;">
+
+    <div id="hero-label" class="g0" style="
+      display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:28px;
+    ">
+      <div style="height:1px;width:36px;background:rgba(43,111,235,0.55);"></div>
+      <span style="font-size:11px;font-weight:700;letter-spacing:0.22em;color:var(--accent);text-transform:uppercase;">
+        Atlas Strategy Group
+      </span>
+      <div style="height:1px;width:36px;background:rgba(43,111,235,0.55);"></div>
+    </div>
+
+    <h1 id="hero-h1" class="g0" style="
+      font-size:clamp(44px,7.5vw,76px);font-weight:800;color:#fff;
+      line-height:1.04;letter-spacing:-0.035em;margin-bottom:26px;
+    ">
+      The decisions that <span class="shimmer">define</span><br>the next decade.
+    </h1>
+
+    <p id="hero-sub" class="g0" style="
+      color:var(--body);font-size:17px;line-height:1.78;
+      max-width:530px;margin:0 auto 38px;
+    ">
+      We advise a small number of leaders on strategy, policy, and capital — quietly,
+      deliberately, and on the questions that don't have obvious answers.
+    </p>
+
+    <div id="hero-ctas" class="g0" style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;">
+      <a href="#" class="btn-p btn-schedule" id="hero-schedule">Schedule a conversation</a>
+      <a href="#" class="btn-g">See our work</a>
+    </div>
+  </div>
+
+  <!-- Dashboard mockup -->
+  <div id="dash-wrap" class="g0" style="
+    position:relative;z-index:10;margin-top:60px;max-width:1040px;width:100%;
+  ">
+    <!-- Glow under dashboard -->
+    <div style="
+      position:absolute;bottom:-30px;left:50%;transform:translateX(-50%);
+      width:65%;height:90px;pointer-events:none;
+      background:radial-gradient(ellipse, rgba(43,111,235,0.16) 0%, transparent 70%);
+      filter:blur(20px);
+    "></div>
+
+    <!-- Dashboard -->
+    <div style="
+      border-radius:16px;border:1px solid rgba(255,255,255,0.09);
+      background:var(--card);overflow:hidden;
+      box-shadow:0 0 0 1px rgba(255,255,255,0.04), 0 56px 100px rgba(0,0,0,0.75), 0 0 80px rgba(43,111,235,0.07);
+    ">
+      <!-- Browser chrome -->
+      <div style="
+        display:flex;align-items:center;gap:8px;padding:11px 18px;
+        border-bottom:1px solid rgba(255,255,255,0.07);background:#0a0a13;
+      ">
+        <div style="display:flex;gap:6px;">
+          <div style="width:11px;height:11px;border-radius:50%;background:#2d2d42;"></div>
+          <div style="width:11px;height:11px;border-radius:50%;background:#2d2d42;"></div>
+          <div style="width:11px;height:11px;border-radius:50%;background:#2d2d42;"></div>
+        </div>
+        <div style="flex:1;display:flex;justify-content:center;">
+          <div style="
+            background:#181828;border-radius:5px;
+            padding:3px 14px;font-size:10px;color:var(--dim);width:230px;text-align:center;
+          ">app.atlas-strategy.com</div>
+        </div>
+      </div>
+
+      <!-- Content panes -->
+      <div style="display:flex;min-height:390px;">
+
+        <!-- Left panel -->
+        <div style="flex:1;border-right:1px solid rgba(255,255,255,0.07);display:flex;flex-direction:column;min-width:0;">
+
+          <!-- Notification -->
+          <div style="
+            display:flex;align-items:center;gap:8px;padding:9px 18px;
+            border-bottom:1px solid rgba(255,255,255,0.06);background:#0a0a13;
+          ">
+            <span class="blink" style="width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0;"></span>
+            <span style="font-size:11px;color:rgba(255,255,255,0.6);">Engagement closed</span>
+            <div style="margin-left:auto;display:flex;gap:5px;">
+              <div style="width:6px;height:6px;border-radius:50%;background:#252538;"></div>
+              <div style="width:6px;height:6px;border-radius:50%;background:#252538;"></div>
+              <div style="width:6px;height:6px;border-radius:50%;background:#252538;"></div>
+            </div>
+          </div>
+
+          <!-- Earth image -->
+          <div style="position:relative;height:170px;overflow:hidden;">
+            <img src="images/earth.jpg" alt="Earth from space" style="
+              width:100%;height:100%;object-fit:cover;object-position:center 60%;
+              display:block;opacity:0.85;
+            " onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+            <!-- CSS fallback if no image yet -->
+            <div style="
+              display:none;position:absolute;inset:0;
+              background:radial-gradient(ellipse at 45% 55%, #1a3d70 0%, #0d2040 35%, #060f1e 70%, #09090b 100%);
+            "></div>
+            <div style="position:absolute;inset:0;background:linear-gradient(to bottom, var(--card) 0%, transparent 22%, transparent 72%, var(--card) 100%);"></div>
+            <div style="position:absolute;inset:0;background:linear-gradient(to right, transparent 55%, var(--card) 100%);"></div>
+          </div>
+
+          <!-- Article text -->
+          <div style="padding:16px 18px;flex:1;display:flex;flex-direction:column;">
+            <div style="font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:0.14em;margin-bottom:7px;">Energy Research</div>
+            <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:7px;line-height:1.4;">The next decade of crude.</div>
+            <p style="font-size:11px;color:var(--muted);line-height:1.7;margin-bottom:16px;">
+              It may be time to retire carbon allocation across the energy transition.
+            </p>
+            <div style="margin-top:auto;display:flex;flex-direction:column;gap:7px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;">
+                <span style="color:var(--muted);">Brent crude</span>
+                <div style="display:flex;gap:10px;">
+                  <span style="color:rgba(255,255,255,0.75);">$84.20</span>
+                  <span style="color:#34d399;font-weight:600;">+2.1%</span>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;">
+                <span style="color:var(--muted);">Carbon credits</span>
+                <div style="display:flex;gap:10px;">
+                  <span style="color:rgba(255,255,255,0.75);">$41.50</span>
+                  <span style="color:#f87171;font-weight:600;">-0.8%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right panel -->
+        <div style="width:290px;flex-shrink:0;padding:18px;display:flex;flex-direction:column;gap:13px;">
+
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;">2 of 2026 reviews</span>
+            <span style="font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;background:rgba(52,211,153,0.15);color:#34d399;letter-spacing:0.06em;">ACTIVE</span>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:11px;">
+            <div style="
+              width:34px;height:34px;border-radius:50%;flex-shrink:0;
+              background:linear-gradient(135deg,#2B6FEB,#1a4db5);
+              display:flex;align-items:center;justify-content:center;
+              font-size:12px;font-weight:700;color:#fff;
+            ">FW</div>
+            <div>
+              <div style="font-size:13px;font-weight:600;color:#fff;">Friedrich Weigert</div>
+              <div style="font-size:10px;color:var(--muted);margin-top:1px;">Senior Managing Director</div>
+            </div>
+          </div>
+
+          <div style="border-radius:10px;padding:14px;background:#0a0a13;border:1px solid rgba(255,255,255,0.08);">
+            <div style="font-size:10px;color:var(--muted);margin-bottom:5px;">Capital under management</div>
+            <div style="font-size:28px;font-weight:800;color:#fff;letter-spacing:-0.03em;">$2.4B</div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+            <div style="border-radius:10px;padding:11px;background:#0a0a13;border:1px solid rgba(255,255,255,0.08);">
+              <div style="font-size:20px;font-weight:700;color:#fff;">14</div>
+              <div style="font-size:10px;color:var(--muted);margin-top:2px;">Pages reviewed</div>
+            </div>
+            <div style="border-radius:10px;padding:11px;background:#0a0a13;border:1px solid rgba(255,255,255,0.08);">
+              <div style="font-size:20px;font-weight:700;color:#fff;">4</div>
+              <div style="font-size:10px;color:var(--muted);margin-top:2px;">Engagements</div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:7px;">
+              <span style="color:var(--muted);">Completion</span>
+              <span style="color:rgba(255,255,255,0.6);font-weight:500;">60%</span>
+            </div>
+            <div style="height:4px;border-radius:4px;background:rgba(255,255,255,0.07);overflow:hidden;">
+              <div style="width:60%;height:100%;background:var(--accent);border-radius:4px;box-shadow:0 0 8px rgba(43,111,235,0.5);"></div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            <div style="display:flex;align-items:center;gap:9px;">
+              <div style="width:15px;height:15px;border-radius:4px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3l2 2 4-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <span style="font-size:11px;color:rgba(255,255,255,0.35);text-decoration:line-through;">Strategy memo signed</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:9px;">
+              <div style="width:15px;height:15px;border-radius:4px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3l2 2 4-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <span style="font-size:11px;color:rgba(255,255,255,0.35);text-decoration:line-through;">Policy memo signed</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:9px;">
+              <div style="width:15px;height:15px;border-radius:4px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3l2 2 4-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <span style="font-size:11px;color:rgba(255,255,255,0.35);text-decoration:line-through;">Capital model run</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:9px;">
+              <div style="width:15px;height:15px;border-radius:4px;border:1px solid rgba(255,255,255,0.2);flex-shrink:0;"></div>
+              <span style="font-size:11px;color:rgba(255,255,255,0.75);">Board seat not drafted</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:9px;">
+              <div style="width:15px;height:15px;border-radius:4px;border:1px solid rgba(255,255,255,0.2);flex-shrink:0;"></div>
+              <span style="font-size:11px;color:rgba(255,255,255,0.75);">Letter to chair</span>
+            </div>
+          </div>
+
+          <button class="btn-p" style="width:100%;justify-content:center;font-size:11px;padding:9px;margin-top:auto;">
+            Submit to board →
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     TRUSTED BY
+══════════════════════════════════════════════════════════ -->
+<div style="border-top:1px solid rgba(255,255,255,0.07);border-bottom:1px solid rgba(255,255,255,0.07);padding:22px 0 26px;">
+  <div style="text-align:center;margin-bottom:18px;">
+    <span style="font-size:9px;font-weight:700;letter-spacing:0.3em;color:var(--dim);text-transform:uppercase;">
+      Trusted by principals at
+    </span>
+  </div>
+  <div style="position:relative;overflow:hidden;">
+    <div style="position:absolute;left:0;top:0;bottom:0;width:120px;background:linear-gradient(to right,var(--bg),transparent);z-index:10;pointer-events:none;"></div>
+    <div style="position:absolute;right:0;top:0;bottom:0;width:120px;background:linear-gradient(to left,var(--bg),transparent);z-index:10;pointer-events:none;"></div>
+    <div id="marquee-track">
+      <span style="font-size:12px;font-weight:700;letter-spacing:0.2em;color:var(--dim);cursor:default;user-select:none;transition:color 0.4s" onmouseenter="this.style.color='#8888b0'" onmouseleave="this.style.color='var(--dim)'">NORTHWIND</span>
+      <span style="font-size:12px;font-weight:700;letter-spacing:0.2em;color:var(--dim);cursor:default;user-select:none;transition:color 0.4s" onmouseenter="this.style.color='#8888b0'" onmouseleave="this.style.color='var(--dim)'">KESTREL &amp; CO</span>
+      <span style="font-size:12px;font-weight:700;letter-spacing:0.2em;color:var(--dim);cursor:default;user-select:none;transition:color 0.4s" onmouseenter="this.style.color='#8888b0'" onmouseleave="this.style.color='var(--dim)'">MERIDIAN HEALTH</span>
+      <span style="font-size:12px;font-weight:700;letter-spacing:0.2em;color:var(--dim);cursor:default;user-select:none;transition:color 0.4s" onmouseenter="this.style.color='#8888b0'" onmouseleave="this.style.color='var(--dim)'">CARRARA CAPITAL</span>
+      <span style="font-size:12px;font-weight:700;letter-spacing:0.2em;color:var(--dim);cursor:default;user-select:none;transition:color 0.4s" onmouseenter="this.style.color='#8888b0'" onmouseleave="this.style.color='var(--dim)'">ARGENT GROUP</span>
+      <span style="font-size:12px;font-weight:700;letter-spacing:0.2em;color:var(--dim);cursor:default;user-select:none;transition:color 0.4s" onmouseenter="this.style.color='#8888b0'" onmouseleave="this.style.color='var(--dim)'">HALCYON FUND</span>
+      <span style="font-size:12px;font-weight:700;letter-spacing:0.2em;color:var(--dim);cursor:default;user-select:none;transition:color 0.4s" onmouseenter="this.style.color='#8888b0'" onmouseleave="this.style.color='var(--dim)'">NORTHWIND</span>
+      <span style="font-size:12px;font-weight:700;letter-spacing:0.2em;color:var(--dim);cursor:default;user-select:none;transition:color 0.4s" onmouseenter="this.style.color='#8888b0'" onmouseleave="this.style.color='var(--dim)'">KESTREL &amp; CO</span>
+      <span style="font-size:12px;font-weight:700;letter-spacing:0.2em;color:var(--dim);cursor:default;user-select:none;transition:color 0.4s" onmouseenter="this.style.color='#8888b0'" onmouseleave="this.style.color='var(--dim)'">MERIDIAN HEALTH</span>
+      <span style="font-size:12px;font-weight:700;letter-spacing:0.2em;color:var(--dim);cursor:default;user-select:none;transition:color 0.4s" onmouseenter="this.style.color='#8888b0'" onmouseleave="this.style.color='var(--dim)'">CARRARA CAPITAL</span>
+      <span style="font-size:12px;font-weight:700;letter-spacing:0.2em;color:var(--dim);cursor:default;user-select:none;transition:color 0.4s" onmouseenter="this.style.color='#8888b0'" onmouseleave="this.style.color='var(--dim)'">ARGENT GROUP</span>
+      <span style="font-size:12px;font-weight:700;letter-spacing:0.2em;color:var(--dim);cursor:default;user-select:none;transition:color 0.4s" onmouseenter="this.style.color='#8888b0'" onmouseleave="this.style.color='var(--dim)'">HALCYON FUND</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     WHAT WE DO
+══════════════════════════════════════════════════════════ -->
+<section id="wwd" style="padding:120px 28px;max-width:1152px;margin:0 auto;">
+  <div id="wwd-label" class="g0 sec-label">What We Do</div>
+  <div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-end;justify-content:space-between;margin-bottom:56px;">
+    <h2 id="wwd-h2" class="g0" style="
+      font-size:clamp(38px,5vw,54px);font-weight:800;color:#fff;
+      letter-spacing:-0.03em;line-height:1.06;max-width:300px;
+    ">Three practices, one conversation.</h2>
+    <p id="wwd-sub" class="g0" style="font-size:15px;color:var(--body);line-height:1.78;max-width:360px;">
+      Strategy, policy, and capital are not separate disciplines for the leaders we serve.
+      We staff each engagement with partners across all three.
+    </p>
+  </div>
+
+  <div id="practice-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start;">
+
+    <!-- Strategy -->
+    <div class="card g0">
+      <div class="card-glow"></div>
+      <div style="padding:28px;">
+        <div style="width:40px;height:40px;border-radius:11px;margin-bottom:22px;
+          display:flex;align-items:center;justify-content:center;
+          background:rgba(43,111,235,0.12);border:1px solid rgba(43,111,235,0.25);
+          box-shadow:0 0 16px rgba(43,111,235,0.12);color:var(--accent);position:relative;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </div>
+        <h3 style="font-size:16px;font-weight:700;color:#fff;margin-bottom:12px;">Strategy</h3>
+        <p style="font-size:14px;color:var(--body);line-height:1.78;margin-bottom:22px;">
+          We help boards and CEOs ask the right question, then answer it with conviction.
+          Twelve to fifteen engagements a year. No more.
+        </p>
+        <a href="#" style="font-size:12px;color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;gap:5px;font-weight:600;transition:color 0.2s;"
+           onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='var(--accent)'">Read more →</a>
+      </div>
+    </div>
+
+    <!-- Policy -->
+    <div class="card g0">
+      <div class="card-glow"></div>
+      <div style="padding:28px;">
+        <div style="width:40px;height:40px;border-radius:11px;margin-bottom:22px;
+          display:flex;align-items:center;justify-content:center;
+          background:rgba(43,111,235,0.12);border:1px solid rgba(43,111,235,0.25);
+          box-shadow:0 0 16px rgba(43,111,235,0.12);color:var(--accent);position:relative;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3 style="font-size:16px;font-weight:700;color:#fff;margin-bottom:12px;">Policy</h3>
+        <p style="font-size:14px;color:var(--body);line-height:1.78;margin-bottom:22px;">
+          A practice for principals navigating regulators, sovereign capital, and the
+          politics of the next cycle. Quiet by design.
+        </p>
+        <a href="#" style="font-size:12px;color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;gap:5px;font-weight:600;transition:color 0.2s;"
+           onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='var(--accent)'">Read more →</a>
+      </div>
+    </div>
+
+    <!-- Capital -->
+    <div class="card g0">
+      <div class="card-glow"></div>
+      <div style="padding:28px;">
+        <div style="width:40px;height:40px;border-radius:11px;margin-bottom:22px;
+          display:flex;align-items:center;justify-content:center;
+          background:rgba(43,111,235,0.12);border:1px solid rgba(43,111,235,0.25);
+          box-shadow:0 0 16px rgba(43,111,235,0.12);color:var(--accent);position:relative;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        </div>
+        <h3 style="font-size:16px;font-weight:700;color:#fff;margin-bottom:12px;">Capital</h3>
+        <p style="font-size:14px;color:var(--body);line-height:1.78;margin-bottom:22px;">
+          Independent counsel on allocation, separation, and succession.
+          We do not run processes; we read them.
+        </p>
+        <a href="#" style="font-size:12px;color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;gap:5px;font-weight:600;transition:color 0.2s;"
+           onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='var(--accent)'">Read more →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     THE ANNUAL
+══════════════════════════════════════════════════════════ -->
+<section id="annual" style="
+  padding:120px 28px;
+  border-top:1px solid rgba(255,255,255,0.07);
+  background:linear-gradient(to bottom, var(--bg), var(--surface));
+">
+  <div style="max-width:1152px;margin:0 auto;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:72px;align-items:center;">
+      <div>
+        <div id="annual-label" class="g0 sec-label">The Annual / 2026</div>
+        <h2 id="annual-h2" class="g0" style="
+          font-size:clamp(36px,5vw,52px);font-weight:800;color:#fff;
+          letter-spacing:-0.03em;line-height:1.07;margin-bottom:24px;
+        ">One report a year. Sent to the people who paid for it.</h2>
+        <p id="annual-body" class="g0" style="font-size:15px;color:var(--body);line-height:1.78;margin-bottom:38px;">
+          The Atlas Annual is our reading of the year ahead — the decisions that mattered,
+          the ones still to be made, and the questions we don't yet have answers to.
+          Available to clients in February.
+        </p>
+        <div id="annual-ctas" class="g0" style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:52px;">
+          <a href="#" class="btn-p">Read the excerpt</a>
+          <a href="#" class="btn-g">Pre-order</a>
+        </div>
+        <div id="annual-stats" style="display:grid;grid-template-columns:1fr 1fr;gap:28px 40px;">
+          <div class="g0"><div style="font-size:30px;font-weight:800;color:#fff;letter-spacing:-0.03em;margin-bottom:4px;">184</div><div style="font-size:13px;color:var(--muted);">Pages, hand-numbered</div></div>
+          <div class="g0"><div style="font-size:30px;font-weight:800;color:#fff;letter-spacing:-0.03em;margin-bottom:4px;">2,400</div><div style="font-size:13px;color:var(--muted);">Print subscribers</div></div>
+          <div class="g0"><div style="font-size:30px;font-weight:800;color:#fff;letter-spacing:-0.03em;margin-bottom:4px;">$0</div><div style="font-size:13px;color:var(--muted);">Spent on advertising</div></div>
+          <div class="g0"><div style="font-size:30px;font-weight:800;color:#fff;letter-spacing:-0.03em;margin-bottom:4px;">18yr</div><div style="font-size:13px;color:var(--muted);">Continuous publication</div></div>
+        </div>
+      </div>
+
+      <!-- Mars image as book cover -->
+      <div style="display:flex;justify-content:center;">
+        <div id="annual-img" class="g0" style="
+          width:230px;height:330px;border-radius:14px;overflow:hidden;
+          border:1px solid rgba(255,255,255,0.09);position:relative;
+          box-shadow:0 0 60px rgba(180,80,20,0.2), 0 48px 80px rgba(0,0,0,0.7);
+        ">
+          <img src="images/mars.jpg" alt="The Annual" class="img-cover"
+               style="object-position:center center;"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <div style="
+            display:none;position:absolute;inset:0;
+            background:radial-gradient(ellipse at 50% 55%, #8B3A0F 0%, #5a1f05 28%, #1a0902 65%, #09090b 100%);
+          "></div>
+          <!-- Overlay gradient for legibility -->
+          <div style="position:absolute;inset:0;background:linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.75) 100%);"></div>
+          <div style="position:absolute;bottom:18px;left:18px;right:18px;">
+            <div style="font-size:9px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.14em;margin-bottom:5px;">The Annual</div>
+            <div style="font-size:11px;font-weight:600;color:rgba(255,255,255,0.85);line-height:1.4;">2026 edition — No. 2196 / 2400</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     QUOTE
+══════════════════════════════════════════════════════════ -->
+<section id="quote-sec" style="
+  padding:120px 28px;
+  border-top:1px solid rgba(255,255,255,0.07);
+  border-bottom:1px solid rgba(255,255,255,0.07);
+  background:var(--surface);
+  position:relative;overflow:hidden;
+">
+  <div style="
+    position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 50%, rgba(43,111,235,0.06) 0%, transparent 62%);
+  "></div>
+  <div style="max-width:800px;margin:0 auto;text-align:center;position:relative;z-index:1;">
+    <div id="q-mark" class="g0" style="
+      font-size:80px;line-height:1;color:var(--accent);margin-bottom:28px;
+      text-shadow:0 0 32px rgba(43,111,235,0.5);user-select:none;
+    ">&ldquo;</div>
+    <blockquote id="q-text" class="g0" style="
+      font-size:clamp(21px,2.8vw,30px);font-weight:500;color:#fff;
+      line-height:1.55;letter-spacing:-0.015em;margin-bottom:36px;
+    ">
+      Atlas does not pitch, does not sell, and does not exaggerate.
+      They write one letter, sign it, and stand behind it.
+      That is the entire engagement.
+    </blockquote>
+    <p id="q-attr" class="g0" style="font-size:13px;color:var(--muted);letter-spacing:0.04em;">
+      — Chair, FTSE-listed energy operator
+    </p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     CASE STUDIES
+══════════════════════════════════════════════════════════ -->
+<section id="cases" style="
+  padding:120px 28px;
+  background:linear-gradient(to bottom, var(--surface), var(--bg));
+">
+  <div style="max-width:1152px;margin:0 auto;">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:56px;">
+      <div>
+        <div id="cs-label" class="g0 sec-label">Selected Work</div>
+        <h2 id="cs-h2" class="g0" style="
+          font-size:clamp(36px,5vw,52px);font-weight:800;color:#fff;
+          letter-spacing:-0.03em;line-height:1.06;max-width:500px;margin-bottom:18px;
+        ">Most of our work is not public.</h2>
+        <p id="cs-sub" class="g0" style="font-size:15px;color:var(--body);max-width:400px;line-height:1.78;">
+          A representative selection — anonymised where required, attributed where the client chose to be named.
+        </p>
+      </div>
+      <a id="cs-btn" href="#" class="btn-g g0" style="font-size:12px;padding:9px 18px;align-self:flex-end;">All case studies</a>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+
+      <!-- Case 1: chart -->
+      <div class="card g0" style="cursor:pointer;">
+        <div style="height:190px;overflow:hidden;position:relative;">
+          <img src="images/chart.jpg" alt="" class="img-cover"
+               style="transition:transform 0.7s ease;"
+               onmouseenter="this.style.transform='scale(1.07)'" onmouseleave="this.style.transform='scale(1)'"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <div style="display:none;position:absolute;inset:0;background:radial-gradient(ellipse at 30% 40%, rgba(43,111,235,0.18) 0%, transparent 60%);"></div>
+          <div style="position:absolute;inset:0;background:linear-gradient(to bottom, transparent 35%, var(--card) 100%);"></div>
+        </div>
+        <div style="padding:22px 24px 26px;">
+          <h3 style="font-size:15px;font-weight:700;color:#fff;margin-bottom:10px;line-height:1.4;">
+            A North Sea operator decides not to sell.
+          </h3>
+          <p style="font-size:13px;color:var(--muted);line-height:1.72;">
+            An eighteen-month engagement on a $2.4B mature-field divestment.
+          </p>
+        </div>
+      </div>
+
+      <!-- Case 2: mars -->
+      <div class="card g0" style="cursor:pointer;">
+        <div style="height:190px;overflow:hidden;position:relative;">
+          <img src="images/mars.jpg" alt="" class="img-cover"
+               style="transition:transform 0.7s ease;"
+               onmouseenter="this.style.transform='scale(1.07)'" onmouseleave="this.style.transform='scale(1)'"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <div style="display:none;position:absolute;inset:0;background:radial-gradient(ellipse at 60% 35%, rgba(139,58,15,0.22) 0%, transparent 60%);"></div>
+          <div style="position:absolute;inset:0;background:linear-gradient(to bottom, transparent 35%, var(--card) 100%);"></div>
+        </div>
+        <div style="padding:22px 24px 26px;">
+          <h3 style="font-size:15px;font-weight:700;color:#fff;margin-bottom:10px;line-height:1.4;">
+            A sovereign fund rewrites its mandate.
+          </h3>
+          <p style="font-size:13px;color:var(--muted);line-height:1.72;">
+            Twelve weeks. One letter. A reallocation delivered a generation.
+          </p>
+        </div>
+      </div>
+
+      <!-- Case 3: moon -->
+      <div class="card g0" style="cursor:pointer;">
+        <div style="height:190px;overflow:hidden;position:relative;">
+          <img src="images/moon.jpg" alt="" class="img-cover"
+               style="transition:transform 0.7s ease;"
+               onmouseenter="this.style.transform='scale(1.07)'" onmouseleave="this.style.transform='scale(1)'"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <div style="display:none;position:absolute;inset:0;background:radial-gradient(ellipse at 25% 55%, rgba(43,111,235,0.12) 0%, transparent 60%);"></div>
+          <div style="position:absolute;inset:0;background:linear-gradient(to bottom, transparent 35%, var(--card) 100%);"></div>
+        </div>
+        <div style="padding:22px 24px 26px;">
+          <h3 style="font-size:15px;font-weight:700;color:#fff;margin-bottom:10px;line-height:1.4;">
+            A hospital network steps back from a merger.
+          </h3>
+          <p style="font-size:13px;color:var(--muted);line-height:1.72;">
+            We helped the chair separate the question of cost from the question of mission.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     CTA
+══════════════════════════════════════════════════════════ -->
+<section id="cta" style="
+  padding:140px 28px;text-align:center;
+  border-top:1px solid rgba(255,255,255,0.07);
+  position:relative;overflow:hidden;
+">
+  <div style="
+    position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 70%, rgba(43,111,235,0.07) 0%, transparent 60%);
+  "></div>
+  <div style="max-width:640px;margin:0 auto;position:relative;z-index:1;">
+    <h2 id="cta-h2" class="g0" style="
+      font-size:clamp(40px,6.5vw,68px);font-weight:800;color:#fff;
+      letter-spacing:-0.035em;line-height:1.04;margin-bottom:22px;
+    ">The question, then the work.</h2>
+    <p id="cta-sub" class="g0" style="font-size:15px;color:var(--body);line-height:1.78;margin-bottom:40px;max-width:460px;margin-left:auto;margin-right:auto;">
+      Most engagements begin with a thirty minute call. We respond to every note within two business days.
+    </p>
+    <div id="cta-btns" class="g0" style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;">
+      <a href="#" class="btn-p btn-schedule">Schedule a conversation</a>
+      <a href="#" class="btn-g">About Atlas</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════════════════ -->
+<footer style="border-top:1px solid rgba(255,255,255,0.07);padding:60px 28px 32px;background:var(--bg);">
+  <div style="max-width:1152px;margin:0 auto;">
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:48px;margin-bottom:60px;flex-wrap:wrap;">
+      <div>
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:18px;">
+          <div style="width:22px;height:22px;border-radius:50%;border:1px solid rgba(43,111,235,0.55);display:flex;align-items:center;justify-content:center;">
+            <div style="width:11px;height:11px;border-radius:50%;background:#2B6FEB;"></div>
+          </div>
+          <span style="font-size:14px;font-weight:700;color:#fff;">Atlas</span>
+        </div>
+        <p style="font-size:13px;color:var(--muted);line-height:1.72;max-width:190px;">
+          We advise a small number of leaders on the questions that define the next decade.
+        </p>
+      </div>
+      <div>
+        <div style="font-size:9px;font-weight:700;letter-spacing:0.2em;color:var(--dim);text-transform:uppercase;margin-bottom:18px;">Practices</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <a href="#" style="font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='var(--muted)'">Strategy</a>
+          <a href="#" style="font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='var(--muted)'">Policy</a>
+          <a href="#" style="font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='var(--muted)'">Capital</a>
+          <a href="#" style="font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='var(--muted)'">Restructuring</a>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:9px;font-weight:700;letter-spacing:0.2em;color:var(--dim);text-transform:uppercase;margin-bottom:18px;">Firm</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <a href="#" style="font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='var(--muted)'">About</a>
+          <a href="#" style="font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='var(--muted)'">Case Studies</a>
+          <a href="#" style="font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='var(--muted)'">Contact</a>
+          <a href="#" style="font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='var(--muted)'">Unthread</a>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:9px;font-weight:700;letter-spacing:0.2em;color:var(--dim);text-transform:uppercase;margin-bottom:18px;">Insights</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <a href="#" style="font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='var(--muted)'">The Annual</a>
+          <a href="#" style="font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='var(--muted)'">Weekly Briefings</a>
+          <a href="#" style="font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='var(--muted)'">Unthread</a>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:9px;font-weight:700;letter-spacing:0.2em;color:var(--dim);text-transform:uppercase;margin-bottom:18px;">Offices</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <a href="#" style="font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='var(--muted)'">New York</a>
+          <a href="#" style="font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='var(--muted)'">London</a>
+          <a href="#" style="font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='var(--muted)'">Zurich</a>
+          <a href="#" style="font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='var(--muted)'">São Paulo</a>
+        </div>
+      </div>
+    </div>
+    <div style="border-top:1px solid rgba(255,255,255,0.07);padding-top:24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+      <p style="font-size:11px;color:var(--dim);">© 2026 Atlas Strategy Group. All rights reserved.</p>
+      <div style="display:flex;gap:24px;">
+        <a href="#" style="font-size:11px;color:var(--dim);text-decoration:none;transition:color 0.2s;" onmouseenter="this.style.color='var(--muted)'" onmouseleave="this.style.color='var(--dim)'">Privacy</a>
+        <a href="#" style="font-size:11px;color:var(--dim);text-decoration:none;transition:color 0.2s;" onmouseenter="this.style.color='var(--muted)'" onmouseleave="this.style.color='var(--dim)'">Terms</a>
+        <a href="#" style="font-size:11px;color:var(--dim);text-decoration:none;transition:color 0.2s;" onmouseenter="this.style.color='var(--muted)'" onmouseleave="this.style.color='var(--dim)'">Modern Slavery Act</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════════════════════════════
+     GSAP
+══════════════════════════════════════════════════════════ -->
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  // ── Cursor glow ────────────────────────────────────────────
+  const glow = document.getElementById('cursor-glow');
+  window.addEventListener('mousemove', e => {
+    gsap.to(glow, { x: e.clientX, y: e.clientY, duration: 1.3, ease: 'power3.out' });
+  });
+
+  // ── Scroll progress bar ────────────────────────────────────
+  const bar = document.getElementById('progress-bar');
+  ScrollTrigger.create({
+    start: 'top top', end: 'bottom bottom',
+    onUpdate: s => { bar.style.width = (s.progress * 100) + '%'; }
+  });
+
+  // ── Navbar glass on scroll ─────────────────────────────────
+  const nav = document.getElementById('navbar');
+  ScrollTrigger.create({
+    start: 'top top', end: 'bottom bottom',
+    onUpdate: () => {
+      if (window.scrollY > 40) {
+        nav.style.cssText += 'background:rgba(7,7,13,0.85);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-bottom:1px solid rgba(255,255,255,0.07);';
+      } else {
+        nav.style.cssText += 'background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:none;';
+      }
+    }
+  });
+
+  // ── Hero entrance timeline ─────────────────────────────────
+  const tl = gsap.timeline({ delay: 0.25 });
+  tl.to('#nav-logo',   { opacity:1, y:0, duration:0.7, ease:'power3.out' }, 0.05)
+    .from('#nav-logo', { y:-18,     duration:0.7, ease:'power3.out' }, 0.05)
+    .to('#nav-links',  { opacity:1, y:0, duration:0.6, ease:'power3.out' }, 0.18)
+    .from('#nav-links',{ y:-14,     duration:0.6, ease:'power3.out' }, 0.18)
+    .to('#nav-cta',    { opacity:1, y:0, duration:0.5, ease:'power3.out' }, 0.3)
+    .from('#nav-cta',  { y:-12,     duration:0.5, ease:'power3.out' }, 0.3)
+    .to('#hero-label', { opacity:1, duration:0.65, ease:'power3.out' }, 0.45)
+    .from('#hero-label',{ y:16,     duration:0.65, ease:'power3.out' }, 0.45)
+    .to('#hero-h1',    { opacity:1, duration:0.85, ease:'power3.out' }, 0.58)
+    .from('#hero-h1',  { y:40,      duration:0.85, ease:'power3.out' }, 0.58)
+    .to('#hero-sub',   { opacity:1, duration:0.65, ease:'power3.out' }, 0.72)
+    .from('#hero-sub', { y:26,      duration:0.65, ease:'power3.out' }, 0.72)
+    .to('#hero-ctas',  { opacity:1, duration:0.55, ease:'power3.out' }, 0.84)
+    .from('#hero-ctas',{ y:22,      duration:0.55, ease:'power3.out' }, 0.84)
+    .to('#dash-wrap',  { opacity:1, duration:1.1,  ease:'power3.out' }, 0.92)
+    .from('#dash-wrap',{ y:60,      duration:1.1,  ease:'power3.out' }, 0.92);
+
+  // ── Dashboard float ────────────────────────────────────────
+  gsap.to('#dash-wrap', { y:-16, duration:4, ease:'sine.inOut', yoyo:true, repeat:-1, delay:2.3 });
+
+  // ── Hero orb breathe ───────────────────────────────────────
+  gsap.to('#hero-orb', { scale:1.2, duration:7, ease:'sine.inOut', yoyo:true, repeat:-1 });
+
+  // ── Hero parallax ──────────────────────────────────────────
+  gsap.to('#dash-wrap', {
+    scrollTrigger:{ trigger:'#hero', start:'top top', end:'bottom top', scrub:2 }, y:100
+  });
+  gsap.to('#hero-text', {
+    scrollTrigger:{ trigger:'#hero', start:'top top', end:'65% top', scrub:1.2 }, y:-55, opacity:0
+  });
+
+  // ── Marquee ────────────────────────────────────────────────
+  const mq = document.getElementById('marquee-track');
+  gsap.to(mq, { x: -(mq.scrollWidth / 2), duration:22, ease:'none', repeat:-1 });
+
+  // ── Generic scroll reveal helper ──────────────────────────
+  function reveal(sel, { stagger=0, delay=0, y=38, x=0, trigger=null, scale=1 } = {}) {
+    const els = gsap.utils.toArray(sel);
+    if (!els.length) return;
+    gsap.to(els, {
+      scrollTrigger:{ trigger: trigger || els[0], start:'top 83%' },
+      opacity:1, y:0, x:0, scale:1, duration:0.82, ease:'power3.out', stagger, delay
+    });
+    gsap.from(els, {
+      scrollTrigger:{ trigger: trigger || els[0], start:'top 83%' },
+      y, x, scale, duration:0.82, ease:'power3.out', stagger, delay
+    });
+  }
+
+  // ── What We Do ─────────────────────────────────────────────
+  reveal('#wwd-label',  { y:18, trigger:'#wwd' });
+  reveal('#wwd-h2',     { y:34, delay:0.1, trigger:'#wwd' });
+  reveal('#wwd-sub',    { y:22, delay:0.2, trigger:'#wwd' });
+  reveal('#practice-grid .card', { y:50, stagger:0.14, trigger:'#practice-grid' });
+
+  // ── The Annual ─────────────────────────────────────────────
+  reveal('#annual-label', { y:18 });
+  reveal('#annual-h2',    { y:34, delay:0.1 });
+  reveal('#annual-body',  { y:22, delay:0.2 });
+  reveal('#annual-ctas',  { y:18, delay:0.3 });
+  reveal('#annual-stats .g0', { y:24, stagger:0.1, trigger:'#annual-stats' });
+  reveal('#annual-img', { x:60, delay:0.15 });
+
+  gsap.to('#annual-img', { y:-14, duration:4.5, ease:'sine.inOut', yoyo:true, repeat:-1, delay:2 });
+
+  // ── Quote ──────────────────────────────────────────────────
+  gsap.to('#q-mark', {
+    scrollTrigger:{ trigger:'#quote-sec', start:'top 80%' },
+    opacity:1, scale:1, duration:0.85, ease:'back.out(1.9)'
+  });
+  gsap.from('#q-mark', {
+    scrollTrigger:{ trigger:'#quote-sec', start:'top 80%' },
+    scale:0.3, duration:0.85, ease:'back.out(1.9)'
+  });
+  reveal('#q-text', { y:34, delay:0.22, trigger:'#quote-sec' });
+  reveal('#q-attr', { y:18, delay:0.42, trigger:'#quote-sec' });
+
+  // ── Case Studies ───────────────────────────────────────────
+  reveal('#cs-label', { y:18, trigger:'#cases' });
+  reveal('#cs-h2',    { y:34, delay:0.1, trigger:'#cases' });
+  reveal('#cs-sub',   { y:22, delay:0.2, trigger:'#cases' });
+  reveal('#cs-btn',   { y:18, delay:0.25, trigger:'#cases' });
+  reveal('#cases .card', { y:55, stagger:0.15, trigger:'#cases .card' });
+
+  // ── CTA ────────────────────────────────────────────────────
+  reveal('#cta-h2',   { y:36, trigger:'#cta' });
+  reveal('#cta-sub',  { y:22, delay:0.16, trigger:'#cta' });
+  reveal('#cta-btns', { y:20, delay:0.3,  trigger:'#cta' });
+
+  // ── Schedule button animations ────────────────────────────
+  document.querySelectorAll('.btn-schedule').forEach(btn => {
+
+    // ① Idle: continuous glow pulse on box-shadow
+    gsap.to(btn, {
+      boxShadow: '0 0 40px rgba(43,111,235,0.55), 0 0 80px rgba(43,111,235,0.2)',
+      duration: 1.6,
+      ease: 'sine.inOut',
+      yoyo: true,
+      repeat: -1,
+    });
+
+    // ② Hover: magnetic pull + scale (shimmer handled by CSS)
+    btn.addEventListener('mouseenter', () => {
+      gsap.to(btn, { scale: 1.055, duration: 0.35, ease: 'power2.out' });
+    });
+
+    btn.addEventListener('mousemove', e => {
+      const r   = btn.getBoundingClientRect();
+      const cx  = r.left + r.width  / 2;
+      const cy  = r.top  + r.height / 2;
+      const dx  = (e.clientX - cx) * 0.22;
+      const dy  = (e.clientY - cy) * 0.22;
+      gsap.to(btn, { x: dx, y: dy, duration: 0.3, ease: 'power2.out', overwrite: 'auto' });
+    });
+
+    btn.addEventListener('mouseleave', () => {
+      gsap.to(btn, { x: 0, y: 0, scale: 1, duration: 0.65, ease: 'elastic.out(1, 0.55)', overwrite: 'auto' });
+    });
+
+    // ③ Click: ripple burst
+    btn.addEventListener('click', e => {
+      const r      = btn.getBoundingClientRect();
+      const size   = Math.max(r.width, r.height) * 2.2;
+      const ripple = document.createElement('span');
+      ripple.className = 'btn-ripple';
+      Object.assign(ripple.style, {
+        width:  size + 'px',
+        height: size + 'px',
+        left:   (e.clientX - r.left - size / 2) + 'px',
+        top:    (e.clientY - r.top  - size / 2) + 'px',
+      });
+      btn.appendChild(ripple);
+      gsap.fromTo(ripple,
+        { scale: 0, opacity: 0.6 },
+        {
+          scale: 1, opacity: 0, duration: 0.65, ease: 'power2.out',
+          onComplete: () => ripple.remove()
+        }
+      );
+      // Quick press-down + spring back
+      gsap.timeline()
+        .to(btn, { scale: 0.95, duration: 0.1, ease: 'power2.in' })
+        .to(btn, { scale: 1.02, duration: 0.3, ease: 'elastic.out(1.5, 0.5)' })
+        .to(btn, { scale: 1,    duration: 0.2, ease: 'power2.out' });
+    });
+  });
+
+
+  ScrollTrigger.refresh();
+</script>
+</body>
+</html>

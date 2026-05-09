@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --atlas-bg:      #09090b;
+  --atlas-elevated:#111116;
+  --atlas-card:    #131318;
+  --atlas-accent:  #2B6FEB;
+  --atlas-border:  rgba(255,255,255,0.07);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background-color: var(--atlas-bg);
+  color: #ffffff;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgba(43,111,235,0.35);
+  color: #fff;
+}
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: #09090b; }
+::-webkit-scrollbar-thumb { background: #2B6FEB; border-radius: 2px; }
+
+/* Grain overlay via SVG noise */
+.grain::before {
+  content: '';
+  position: fixed;
+  inset: -200%;
+  width: 400%;
+  height: 400%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.028;
+  pointer-events: none;
+  z-index: 9999;
+  animation: grain 8s steps(10) infinite;
+}
+
+@keyframes grain {
+  0%,100% { transform: translate(0,0); }
+  10%      { transform: translate(-5%,-10%); }
+  20%      { transform: translate(-15%,5%); }
+  30%      { transform: translate(7%,-25%); }
+  40%      { transform: translate(-5%,25%); }
+  50%      { transform: translate(-15%,10%); }
+  60%      { transform: translate(15%,0%); }
+  70%      { transform: translate(0%,15%); }
+  80%      { transform: translate(3%,35%); }
+  90%      { transform: translate(-10%,10%); }
+}
+
+/* Shimmer keyframe for the accent word */
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+.shimmer-text {
+  background: linear-gradient(
+    90deg,
+    #2B6FEB 0%,
+    #5b9fff 40%,
+    #2B6FEB 60%,
+    #1a4db5 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 4s linear infinite;
+}
+
+/* Magnetic button base */
+.btn-magnetic {
+  transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), background-color 0.2s ease;
+}
+.btn-magnetic:active { transform: scale(0.97); }
